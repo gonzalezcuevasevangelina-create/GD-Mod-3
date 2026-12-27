@@ -1,0 +1,31 @@
+name: Compilar Android64
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Android64
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@v5
+
+      - name: Revisar archivos
+        run: |
+          ls -R . | head -50
+          test -f mod.json
+          test -f CMakeLists.txt
+          test -f src/main.cpp
+
+      - name: Compilar mod
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          target: Android64
+
+      - name: Subir mod
+        uses: actions/upload-artifact@v6
+        with:
+          name: mod
+          path: ${{ steps.build.outputs.build-output }}
